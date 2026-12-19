@@ -1,6 +1,6 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from loguru import logger
@@ -9,6 +9,7 @@ from app.api import analyze, auth, chat, dashboard, generate, jd, resume
 from app.config import get_settings
 from app.database import Base, engine
 from app.middleware.logging_middleware import LoggingMiddleware
+from app.rate_limit import rate_limit
 
 settings = get_settings()
 
@@ -17,6 +18,14 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        if settings.is_postgres:
+            # Supabase exposes the public schema through its REST API using the
+            # public anon key. Row-level security with no policies blocks that
+            # path entirely; this app connects as the table owner, so it is unaffected.
+            from sqlalchemy import text
+
+            for table in Base.metadata.sorted_tables:
+                await conn.execute(text(f'ALTER TABLE "{table.name}" ENABLE ROW LEVEL SECURITY'))
     logger.info("Database initialized")
     yield
     await engine.dispose()
@@ -25,8 +34,11 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     description="RAG-powered AI Resume Analyzer with Gemini",
-    version="1.0.0",
+    version="1.1.0",
     lifespan=lifespan,
+    # Hide interactive docs in production
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None,
 )
 
 app.add_middleware(LoggingMiddleware)
@@ -34,17 +46,27 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    return response
 
 api_prefix = "/api"
 app.include_router(auth.router, prefix=api_prefix)
+ai_limit = [Depends(rate_limit("ai"))]
 app.include_router(resume.router, prefix=api_prefix)
 app.include_router(jd.router, prefix=api_prefix)
-app.include_router(analyze.router, prefix=api_prefix)
-app.include_router(chat.router, prefix=api_prefix)
-app.include_router(generate.router, prefix=api_prefix)
+app.include_router(analyze.router, prefix=api_prefix, dependencies=ai_limit)
+app.include_router(chat.router, prefix=api_prefix, dependencies=ai_limit)
+app.include_router(generate.router, prefix=api_prefix, dependencies=ai_limit)
 app.include_router(dashboard.router, prefix=api_prefix)
 
 
@@ -57,7 +79,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 @app.get("/")
 async def root():
-    return {"message": "AI Resume Analyzer API", "docs": "/docs", "health": "/health"}
+    return {"message": "AI Resume Analyzer API", "health": "/health"}
 
 
 @app.get("/health")
@@ -75,5 +97,6 @@ async def health():
         "gemini_configured": bool(settings.gemini_api_key),
         "gemini_model": gemini_model,
         "supabase_configured": settings.supabase_configured,
+        "database": "postgres" if settings.is_postgres else "sqlite",
         "embeddings": "gemini-api",
     }

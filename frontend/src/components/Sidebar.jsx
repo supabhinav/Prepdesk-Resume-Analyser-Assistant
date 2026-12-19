@@ -1,78 +1,118 @@
 import { NavLink } from 'react-router-dom'
+import {
+  Briefcase,
+  FileText,
+  GitCompareArrows,
+  LayoutDashboard,
+  LogOut,
+  MessagesSquare,
+  Mic,
+  Target,
+  X,
+} from 'lucide-react'
+import Logo from './Logo'
+import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
-import { useTheme } from '../context/ThemeContext'
+import { SITE } from '../config/site'
 
-const links = [
-  { to: '/dashboard', label: 'Dashboard', icon: '📊' },
-  { to: '/resume', label: 'Resume Upload', icon: '📄' },
-  { to: '/jd', label: 'Job Description', icon: '💼' },
-  { to: '/ats', label: 'ATS Analysis', icon: '🎯' },
-  { to: '/match', label: 'Match Report', icon: '🔗' },
-  { to: '/chat', label: 'AI Resume Assistant', icon: '💬' },
-  { to: '/interview', label: 'Interview Qs', icon: '🎤' },
+const SECTIONS = [
+  {
+    title: null,
+    links: [{ to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard }],
+  },
+  {
+    title: 'Your documents',
+    links: [
+      { to: '/resume', label: 'Resumes', icon: FileText },
+      { to: '/jd', label: 'Job descriptions', icon: Briefcase },
+    ],
+  },
+  {
+    title: 'Analyze',
+    links: [
+      { to: '/ats', label: 'ATS analysis', icon: Target },
+      { to: '/match', label: 'Match report', icon: GitCompareArrows },
+    ],
+  },
+  {
+    title: 'Prepare',
+    links: [
+      { to: '/chat', label: 'AI assistant', icon: MessagesSquare },
+      { to: '/interview', label: 'Interview questions', icon: Mic },
+    ],
+  },
 ]
 
-export default function Sidebar() {
+function initials(name = '') {
+  return name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0].toUpperCase()).join('') || '?'
+}
+
+export default function Sidebar({ open, onClose }) {
   const { logout, user } = useAuth()
-  const { dark, toggle } = useTheme()
 
   return (
-    <aside className="flex h-screen w-64 flex-col border-r border-slate-200 bg-white dark:border-[#2a2f38] dark:bg-[#15171b]">
+    <>
+      {open && <div className="fixed inset-0 z-40 bg-stone-900/40 backdrop-blur-sm lg:hidden" onClick={onClose} />}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-stone-200 bg-paper transition-transform dark:border-ink-700 dark:bg-ink-950 lg:sticky lg:top-0 lg:h-screen lg:transtone-x-0 ${
+          open ? 'transtone-x-0' : '-transtone-x-full'
+        }`}
+      >
+        <div className="flex h-16 items-center justify-between px-5">
+          <Logo to="/dashboard" />
+          <button className="btn-ghost h-8 w-8 p-0 lg:hidden" onClick={onClose} aria-label="Close menu">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
-      <div className="border-b border-slate-200 p-6 dark:border-[#2a2f38]">
-        <h1 className="text-lg font-bold text-slate-900 dark:text-gray-100">
-          AI Resume Analyzer
-        </h1>
+        <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+          {SECTIONS.map((section, i) => (
+            <div key={i}>
+              {section.title && (
+                <p className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400 dark:text-stone-500">{section.title}</p>
+              )}
+              <div className="space-y-0.5">
+                {section.links.map((link) => (
+                  <NavLink
+                    key={link.to}
+                    to={link.to}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                        isActive
+                          ? 'bg-stone-200/70 text-stone-900 dark:bg-ink-800 dark:text-white'
+                          : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900 dark:text-stone-400 dark:hover:bg-ink-800 dark:hover:text-stone-100'
+                      }`
+                    }
+                  >
+                    <link.icon className="h-4 w-4" />
+                    {link.label}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
 
-        <p className="text-xs text-slate-500 dark:text-gray-400">
-          AI-Powered Resume & Job Assistant
-        </p>
-
-        <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-gray-500">
-          Built by Abhinav Jha
-        </p>
-      </div>
-
-      <nav className="flex-1 space-y-1 p-4">
-        {links.map((link) => (
-          <NavLink
-            key={link.to}
-            to={link.to}
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm transition ${
-                isActive
-                  ? 'bg-slate-200 text-slate-900 dark:bg-[#2a2f38] dark:text-white'
-                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-gray-400 dark:hover:bg-[#25282d] dark:hover:text-gray-100'
-              }`
-            }
-          >
-            <span>{link.icon}</span>
-            {link.label}
-          </NavLink>
-        ))}
-      </nav>
-
-      <div className="border-t border-slate-200 p-4 dark:border-[#2a2f38]">
-
-        <p className="mb-2 truncate text-xs text-slate-500 dark:text-gray-500">
-          {user?.email}
-        </p>
-
-        <button
-          onClick={toggle}
-          className="btn-secondary mb-2 w-full text-sm"
-        >
-          {dark ? '☀️ Light' : '🌙 Dark'}
-        </button>
-
-        <button
-          onClick={logout}
-          className="w-full rounded-xl border border-red-200 px-4 py-2 text-sm text-red-600 transition hover:bg-red-50 dark:border-red-900 dark:hover:bg-red-950"
-        >
-          Logout
-        </button>
-
-      </div>
-    </aside>
+        <div className="border-t border-stone-200 p-3 dark:border-ink-700/70">
+          <div className="flex items-center gap-3 rounded-xl p-2">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-stone-200 text-xs font-semibold text-stone-700 dark:bg-ink-700 dark:text-stone-200">
+              {initials(user?.full_name)}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold">{user?.full_name}</p>
+              <p className="truncate text-xs text-stone-500">{user?.email}</p>
+            </div>
+            <ThemeToggle />
+          </div>
+          <button onClick={logout} className="btn-ghost mt-1 w-full justify-start text-red-600 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-red-500/10">
+            <LogOut className="h-4 w-4" /> Sign out
+          </button>
+          <p className="mt-2 px-3 text-[11px] text-stone-400 dark:text-stone-500">
+            Built by <a href={`https://github.com/supabhinav`} target="_blank" rel="noreferrer" className="hover:text-stone-600 dark:hover:text-stone-300">{SITE.author}</a>
+          </p>
+        </div>
+      </aside>
+    </>
   )
 }

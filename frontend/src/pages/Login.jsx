@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { AlertCircle } from 'lucide-react'
+import AuthShell from '../components/AuthShell'
+import Spinner from '../components/ui/Spinner'
 import { useAuth } from '../context/AuthContext'
+import { formatApiError } from '../services/api'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -18,29 +22,36 @@ export default function Login() {
       await login(email, password)
       navigate('/dashboard')
     } catch (err) {
-      setError(err.response?.data?.detail || 'Login failed')
+      setError(formatApiError(err))
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-8">
-      <form onSubmit={handleSubmit} className="card w-full max-w-md animate-slide-up">
-        <h2 className="text-2xl font-bold">Welcome back</h2>
-        <p className="mt-2 text-slate-500">Sign in to your account</p>
-        {error && <p className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-950">{error}</p>}
-        <div className="mt-6 space-y-4">
-          <input type="email" placeholder="Email" className="input-field" value={email} onChange={(e) => setEmail(e.target.value)} required />
-          <input type="password" placeholder="Password" className="input-field" value={password} onChange={(e) => setPassword(e.target.value)} required />
+    <AuthShell
+      title="Welcome back"
+      subtitle="Sign in to continue to your dashboard."
+      footer={<>Don&apos;t have an account? <Link to="/register" className="link">Create one</Link></>}
+    >
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div className="flex items-start gap-2 rounded-xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
+          </div>
+        )}
+        <div>
+          <label htmlFor="email" className="label">Email</label>
+          <input id="email" type="email" autoComplete="email" placeholder="you@example.com" className="input-field" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
-        <button type="submit" disabled={loading} className="btn-primary mt-6 w-full">
-          {loading ? 'Signing in...' : 'Sign In'}
+        <div>
+          <label htmlFor="password" className="label">Password</label>
+          <input id="password" type="password" autoComplete="current-password" placeholder="••••••••" className="input-field" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </div>
+        <button type="submit" disabled={loading} className="btn-primary w-full py-3">
+          {loading && <Spinner />} {loading ? 'Signing in…' : 'Sign in'}
         </button>
-        <p className="mt-4 text-center text-sm text-slate-500">
-          No account? <Link to="/register" className="text-gray-100 hover:underline">Register</Link>
-        </p>
       </form>
-    </div>
+    </AuthShell>
   )
 }

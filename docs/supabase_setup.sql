@@ -37,3 +37,7 @@ begin
   order by documents.embedding <=> query_embedding;
 end;
 $$;
+
+-- Block access through Supabase's public REST API. The backend uses the
+-- service-role key, which bypasses row-level security.
+alter table documents enable row level security;

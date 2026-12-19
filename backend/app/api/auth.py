@@ -4,6 +4,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.dependencies import get_current_user
+from app.rate_limit import rate_limit
 from app.models import User
 from app.models.schemas import Token, UserRegister, UserResponse
 from app.services.auth_service import authenticate_user, create_access_token, register_user
@@ -11,7 +12,12 @@ from app.services.auth_service import authenticate_user, create_access_token, re
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit("auth"))],
+)
 async def register(data: UserRegister, db: AsyncSession = Depends(get_db)):
     try:
         user = await register_user(db, data)
@@ -20,7 +26,7 @@ async def register(data: UserRegister, db: AsyncSession = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-@router.post("/login", response_model=Token)
+@router.post("/login", response_model=Token, dependencies=[Depends(rate_limit("auth"))])
 async def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: AsyncSession = Depends(get_db),

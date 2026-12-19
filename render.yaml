@@ -1,28 +1,30 @@
-# Render Blueprint — deploy from repo root
-# Dashboard: New > Blueprint > connect repo
+# Render Blueprint for the API. Dashboard → New → Blueprint → pick this repo.
+# The frontend goes on Vercel (see docs/DEPLOYMENT.md).
 services:
   - type: web
     name: resume-analyzer-api
     runtime: python
     rootDir: backend
+    plan: free
     buildCommand: pip install -r requirements.txt
     startCommand: python start.py
+    healthCheckPath: /health
     envVars:
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: SECRET_KEY
-        generateValue: true
-      - key: GEMINI_MODEL
-        value: gemini-2.0-flash
+      - key: PYTHON_VERSION
+        value: 3.11.9
       - key: APP_ENV
         value: production
-      - key: DATABASE_URL
-        value: sqlite+aiosqlite:///./resume_analyzer.db
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL          # Supabase → Connect → Transaction pooler URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
-      - key: EMBEDDING_MODEL
-        value: models/embedding-001
-      - key: CORS_ORIGINS
-        value: http://localhost:5173
+      - key: CORS_ORIGINS          # your Vercel URL, e.g. https://my-app.vercel.app
+        sync: false

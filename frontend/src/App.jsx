@@ -1,16 +1,20 @@
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
+import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
 import ProtectedRoute from './components/ProtectedRoute'
-import ATSAnalysis from './pages/ATSAnalysis'
-import AIChatbot from './pages/AIChatbot'
-import Dashboard from './pages/Dashboard'
 import Home from './pages/Home'
-import InterviewQuestions from './pages/InterviewQuestions'
-import JDUpload from './pages/JDUpload'
 import Login from './pages/Login'
-import MatchReport from './pages/MatchReport'
 import Register from './pages/Register'
-import ResumeUpload from './pages/ResumeUpload'
+import NotFound from './pages/NotFound'
+import { PageLoader } from './components/ui/Spinner'
+
+const ATSAnalysis = lazy(() => import('./pages/ATSAnalysis'))
+const AIChatbot = lazy(() => import('./pages/AIChatbot'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const InterviewQuestions = lazy(() => import('./pages/InterviewQuestions'))
+const JDUpload = lazy(() => import('./pages/JDUpload'))
+const MatchReport = lazy(() => import('./pages/MatchReport'))
+const ResumeUpload = lazy(() => import('./pages/ResumeUpload'))
 
 export default function App() {
   return (
@@ -21,7 +25,9 @@ export default function App() {
       <Route
         element={
           <ProtectedRoute>
-            <Layout />
+            <Suspense fallback={<PageLoader />}>
+              <Layout />
+            </Suspense>
           </ProtectedRoute>
         }
       >
@@ -33,7 +39,7 @@ export default function App() {
         <Route path="/chat" element={<AIChatbot />} />
         <Route path="/interview" element={<InterviewQuestions />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NotFound />} />
     </Routes>
   )
 }

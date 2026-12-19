@@ -1,174 +1,100 @@
-# Deployment Guide
+# Deploying
 
-Deploy **frontend** and **backend** separately (recommended).
+The app is two pieces:
 
-| Part | Platform | Why |
-|------|----------|-----|
-| Frontend | [Vercel](https://vercel.com) | Free, fast CDN, React/Vite |
-| Backend | [Render](https://render.com) or [Railway](https://railway.app) | Python/FastAPI, env vars, disk |
+| Piece | Where | Cost |
+|---|---|---|
+| Frontend (React + Vite) | Vercel | Free |
+| API (FastAPI) | Render | Free (sleeps after 15 min idle) |
+| Database, vectors | Supabase (Postgres + pgvector) | Free |
+| LLM + embeddings | Google Gemini API | Free tier, then pay as you go |
 
----
-
-## Before you deploy
-
-1. **Gemini API key** — https://aistudio.google.com/app/apikey  
-2. **GitHub repo** pushed with `backend/` as a real folder (not submodule)  
-3. **Generate a secret** for JWT:
-   ```powershell
-   python -c "import secrets; print(secrets.token_hex(32))"
-   ```
+Do the steps in order: Supabase → Render → Vercel → back to Render for CORS.
 
 ---
 
-## Step 1 — Deploy backend (Render)
+## 1. Supabase
 
-### 1.1 Create Web Service
+1. Create a project at <https://supabase.com/dashboard>. Save the database password you choose.
+2. **SQL Editor → New query**, paste the contents of [`supabase_setup.sql`](./supabase_setup.sql) and run it.
+   This creates the vector table used by the resume assistant.
+3. Collect three values:
+   - **Connect → Transaction pooler → URI.** This is `DATABASE_URL`. Replace `[YOUR-PASSWORD]` with your DB password.
+     It looks like `postgresql://postgres.abcd:PASSWORD@aws-0-xx.pooler.supabase.com:6543/postgres`.
+   - **Project Settings → API → Project URL.** This is `SUPABASE_URL`.
+   - **Project Settings → API → `service_role` secret.** This is `SUPABASE_SERVICE_ROLE_KEY`. Keep it secret; it goes on the server only.
 
-1. Go to https://dashboard.render.com → **New +** → **Web Service**  
-2. Connect GitHub repo `AI-Resume-Analyzer-RAG`  
-3. Settings:
+The API creates its own tables (users, resumes, …) on first start and turns on row-level security for them,
+so they can't be read through Supabase's public REST API.
 
-| Setting | Value |
-|---------|--------|
-| **Root Directory** | `backend` (not `C:\Users\...` — letters only) |
-| **Runtime** | Python 3 |
-| **Build Command** | `pip install -r requirements.txt` |
-| **Start Command** | `python start.py` |
-| **Plan** | Free (or Starter if builds fail / slow) |
+## 2. Gemini API key
 
-### 1.2 Environment variables (Render → Environment)
+Create one at <https://aistudio.google.com/app/apikey>.
 
-```env
-GEMINI_API_KEY=your_real_key
-SECRET_KEY=your-long-random-secret
-GEMINI_MODEL=gemini-2.0-flash
-APP_ENV=production
-DATABASE_URL=sqlite+aiosqlite:///./resume_analyzer.db
-CORS_ORIGINS=https://YOUR-APP.vercel.app;http://localhost:5173
-```
+## 3. API on Render
 
-Use **semicolon** between URLs if the platform rejects commas in env vars.
+1. Push this repo to your GitHub account.
+2. <https://dashboard.render.com> → **New → Blueprint** → pick the repo. Render reads [`render.yaml`](../render.yaml).
+3. Fill in the variables it asks for:
 
-Replace `YOUR-APP.vercel.app` after Vercel deploy (Step 2).
+   | Key | Value |
+   |---|---|
+   | `DATABASE_URL` | Supabase pooler URI from step 1 |
+   | `GEMINI_API_KEY` | from step 2 |
+   | `SUPABASE_URL` | from step 1 |
+   | `SUPABASE_SERVICE_ROLE_KEY` | from step 1 |
+   | `CORS_ORIGINS` | leave as `http://localhost:5173` for now; you'll update it in step 5 |
 
-### 1.3 Supabase (required for RAG)
+   `SECRET_KEY` is generated for you. The API refuses to start in production without a strong one.
+4. Deploy, then open `https://<your-service>.onrender.com/health`. You should see
+   `"status": "healthy"`, `"gemini_configured": true` and `"database": "postgres"`.
 
-1. Create a project at https://supabase.com  
-2. Run SQL from `docs/supabase_setup.sql` in the SQL Editor  
-3. Add to Render env:
-   - `SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY` (Settings → API → service_role)
+## 4. Frontend on Vercel
 
-Vectors are stored in Supabase; embeddings use **Gemini API** (no local torch/FAISS).
+1. <https://vercel.com/new> → import the repo.
+2. **Root Directory:** `frontend`. Vercel detects Vite automatically.
+3. **Environment variable:** `VITE_API_URL` = `https://<your-service>.onrender.com/api`
+4. Deploy. Note the URL, e.g. `https://resume-analyzer.vercel.app`.
 
-### 1.4 Disk (optional)
+## 5. Connect them
 
-Render free tier **resets disk on redeploy**. PDF uploads in `uploads/` may be lost on redeploy (OK for demo).
+Back in Render → your service → **Environment**, set
+`CORS_ORIGINS` to your Vercel URL (no trailing slash). Add your custom domain too if you have one, separated by a comma.
+Save; Render redeploys automatically.
 
-### 1.4 Deploy & test
-
-After deploy, open:
-
-- `https://YOUR-BACKEND.onrender.com/health`  
-- Should show: `"gemini_configured": true`
-
-API docs: `https://YOUR-BACKEND.onrender.com/docs`
+Open the Vercel URL, create an account, upload a resume. Done.
 
 ---
 
-## Step 1 (alternative) — Backend on Railway
+## Custom domain (optional)
 
-1. https://railway.app → **New Project** → **Deploy from GitHub**  
-2. Select repo → set **Root Directory** = `backend`  
-3. **Start command:** `uvicorn app.main:app --host 0.0.0.0 --port $PORT`  
-4. Add same env vars as Render  
-5. Copy public URL (e.g. `https://xxx.up.railway.app`)
+- Vercel → Project → **Settings → Domains** → add `yourdomain.com` and follow the DNS instructions.
+- Add `https://yourdomain.com` to `CORS_ORIGINS` on Render.
 
----
+## Things to know
 
-## Step 2 — Deploy frontend (Vercel)
-
-### 2.1 Import project
-
-1. https://vercel.com → **Add New** → **Project**  
-2. Import `Priyanshu-Patidar/AI-Resume-Analyzer-RAG`  
-3. Settings:
-
-| Setting | Value |
-|---------|--------|
-| **Framework Preset** | Vite |
-| **Root Directory** | `frontend` |
-| **Build Command** | `npm run build` |
-| **Output Directory** | `dist` |
-
-### 2.2 Environment variable
-
-| Name | Value |
-|------|--------|
-| `VITE_API_URL` | `https://YOUR-BACKEND.onrender.com/api` |
-
-Use your real backend URL + `/api` (no trailing slash after `api`).
-
-### 2.3 Deploy
-
-Click **Deploy**. Copy your Vercel URL, e.g. `https://ai-resume-analyzer.vercel.app`.
-
----
-
-## Step 3 — Connect frontend ↔ backend
-
-1. **Render/Railway** → update `CORS_ORIGINS`:
-   ```
-   https://your-app.vercel.app,http://localhost:5173
-   ```
-2. **Redeploy backend** after changing CORS  
-3. Open Vercel URL → Register → Upload resume → Test chat/ATS  
-
----
-
-## Docker (VPS / local server)
-
-From project root:
-
-```bash
-# backend/.env must exist with GEMINI_API_KEY
-docker compose up --build -d
-```
-
-- Frontend: http://localhost:5173  
-- Backend: http://localhost:8000  
-
-For production, set `VITE_API_URL` at **build time** in `docker-compose.yml` to your public API URL.
-
----
-
-## Checklist
-
-- [ ] Backend `/health` returns `gemini_configured: true`  
-- [ ] `CORS_ORIGINS` includes your Vercel domain  
-- [ ] `VITE_API_URL` points to `https://backend-url/api`  
-- [ ] No `.env` with secrets committed to GitHub  
-- [ ] First ATS/chat request may be **slow** (ML models loading)  
-
----
+- **Cold starts.** Render's free tier sleeps after 15 minutes without traffic; the first request then takes 30–60 s.
+  The frontend shows a "waking up" message instead of failing silently. A paid instance ($7/mo) removes this.
+- **Rate limits.** Login/register are limited to 10 requests/min per IP and AI endpoints to 20/min
+  (`RATE_LIMIT_AUTH_PER_MIN`, `RATE_LIMIT_AI_PER_MIN`). The limiter is in-memory, which is fine on one instance.
+- **Uploads.** PDFs are parsed in memory and never written to disk; only the extracted text is stored (max 5 MB, `MAX_UPLOAD_MB`).
+- **API docs** (`/docs`) are hidden when `APP_ENV=production`.
 
 ## Troubleshooting
 
-| Problem | Fix |
-|---------|-----|
-| CORS error in browser | Add Vercel URL to `CORS_ORIGINS`, redeploy backend |
-| `Network Error` / API failed | Check `VITE_API_URL` ends with `/api` |
-| Gemini errors | Set `GEMINI_API_KEY`, try `GEMINI_MODEL=gemini-2.0-flash` |
-| Render OOM / build timeout | Heavy deps removed (no torch/FAISS/spacy). Ensure Supabase + Gemini env vars are set |
-| 502 on Render free | Service slept — wait 30s and refresh |
-| Uploads lost | Add persistent disk or use cloud storage (S3) for production |
+| Symptom | Fix |
+|---|---|
+| Browser console shows a CORS error | `CORS_ORIGINS` on Render must exactly match the site URL (scheme, no trailing slash). |
+| "We couldn't reach the server" | Check `VITE_API_URL` ends in `/api`, then redeploy Vercel (Vite bakes env vars in at build time). |
+| Render log: `SECRET_KEY must be set…` | Set `SECRET_KEY` to 32+ random characters. |
+| Render log: `prepared statement … already exists` | Use the **transaction pooler** URI (port 6543); the app already disables statement caching for it. |
+| Assistant says it has no context | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` missing, or `supabase_setup.sql` wasn't run. Re-upload the resume after fixing. |
 
----
+## Running with Docker instead
 
-## Architecture (production)
-
+```bash
+cp backend/.env.example backend/.env   # then fill in GEMINI_API_KEY and SECRET_KEY
+docker compose up --build
 ```
-User → Vercel (React) → HTTPS → Render/Railway (FastAPI) → Gemini API
-                                      ↓
-                              FAISS + SQLite (local disk)
-```
+
+Frontend: <http://localhost:5173> · API: <http://localhost:8000>

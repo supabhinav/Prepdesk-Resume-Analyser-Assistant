@@ -109,6 +109,20 @@ def _experience_score(resume_text: str, jd_text: str) -> float:
     return 72.0 if exp_section else 45.0
 
 
+def _degree_level(term: str) -> int:
+    """Map an education term to a level so "B.Tech" satisfies "Bachelor's degree"."""
+    t = term.lower().replace(".", "").replace(" ", "")
+    if t.startswith("ph"):
+        return 4
+    if t in {"mtech", "me", "master", "msc", "mba", "mca"}:
+        return 3
+    if t in {"btech", "be", "bachelor", "bsc", "bca", "degree"}:
+        return 2
+    if t == "diploma":
+        return 1
+    return 0  # "university" / "college" on their own don't imply a level
+
+
 def _education_score(resume_text: str, jd_text: str) -> float:
     resume_edu = set(EDUCATION_TERMS.findall(resume_text.lower()))
     if not jd_text.strip():
@@ -116,8 +130,15 @@ def _education_score(resume_text: str, jd_text: str) -> float:
     jd_edu = set(EDUCATION_TERMS.findall(jd_text.lower()))
     if not jd_edu:
         return 80.0 if resume_edu else 55.0
-    overlap = resume_edu & jd_edu
-    return _pct(len(overlap), len(jd_edu), default=60.0 if resume_edu else 35.0)
+    required = max((_degree_level(t) for t in jd_edu), default=0)
+    have = max((_degree_level(t) for t in resume_edu), default=0)
+    if required == 0:
+        return 80.0 if resume_edu else 55.0
+    if have >= required:
+        return 95.0
+    if have == 0:
+        return 60.0 if resume_edu else 30.0
+    return max(35.0, 95.0 - (required - have) * 30)
 
 
 def _project_relevance(resume_text: str, jd_skills: set[str]) -> float:

@@ -22,8 +22,11 @@ SECTION_KEYWORDS = {
 
 
 class ResumeParserService:
-    def extract_text_from_pdf(self, file_path: str | Path) -> str:
-        doc = fitz.open(str(file_path))
+    def extract_text_from_pdf(self, source: str | Path | bytes) -> str:
+        if isinstance(source, (bytes, bytearray)):
+            doc = fitz.open(stream=source, filetype="pdf")
+        else:
+            doc = fitz.open(str(source))
         text_parts = []
         for page in doc:
             text_parts.append(page.get_text())

@@ -1,27 +1,29 @@
 import { useEffect, useState } from 'react'
+import { prettySkills } from '../lib/skills'
+import { Link } from 'react-router-dom'
+import { ArrowRight, FileText, GraduationCap, User } from 'lucide-react'
+import { toast } from 'sonner'
 import FileDropzone from '../components/FileDropzone'
-import { resumeAPI } from '../services/api'
+import PageHeader from '../components/ui/PageHeader'
+import EmptyState from '../components/ui/EmptyState'
+import { formatApiError, resumeAPI } from '../services/api'
 
 export default function ResumeUpload() {
   const [resumes, setResumes] = useState([])
+  const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
-  const [message, setMessage] = useState('')
-  const [error, setError] = useState('')
 
-  const loadResumes = () => resumeAPI.list().then((res) => setResumes(res.data))
-
+  const loadResumes = () => resumeAPI.list().then((res) => setResumes(res.data)).finally(() => setLoading(false))
   useEffect(() => { loadResumes() }, [])
 
   const handleUpload = async (file) => {
     setUploading(true)
-    setError('')
-    setMessage('')
     try {
       const { data } = await resumeAPI.upload(file)
-      setMessage(`Uploaded: ${data.filename}`)
+      toast.success('Resume analyzed', { description: data.filename })
       loadResumes()
     } catch (err) {
-      setError(err.response?.data?.detail || 'Upload failed')
+      toast.error('Upload failed', { description: formatApiError(err) })
     } finally {
       setUploading(false)
     }
@@ -29,47 +31,54 @@ export default function ResumeUpload() {
 
   return (
     <div className="animate-slide-up">
-      <h2 className="text-3xl font-bold">Resume Upload</h2>
-      <p className="mt-2 text-slate-500">Upload PDF resumes for AI parsing and RAG indexing</p>
+      <PageHeader
+        icon={FileText}
+        title="Resumes"
+        description="Upload a PDF resume. We extract your skills, experience and education automatically."
+      />
 
-      <div className="mt-8">
-        <FileDropzone onFile={handleUpload} label="Drop your resume PDF here" />
-        {uploading && <p className="mt-4 text-gray-100">Uploading and parsing...</p>}
-        {message && <p className="mt-4 text-green-600">{message}</p>}
-        {error && <p className="mt-4 text-red-600">{error}</p>}
-      </div>
+      <FileDropzone onFile={handleUpload} busy={uploading} label="Drop your resume PDF here" />
 
       <div className="mt-10">
-        <h3 className="text-lg font-semibold">Your Resumes</h3>
-        <div className="mt-4 space-y-4">
-          {resumes.map((r) => (
-            <div key={r.id} className="card">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="font-medium">{r.filename}</p>
-                  <p className="text-sm text-slate-500">ID: {r.id} · {new Date(r.created_at).toLocaleString()}</p>
-                </div>
-              </div>
-              {r.parsed_data && (
-                <div className="mt-4 grid gap-4 md:grid-cols-2">
-                  <div>
-                    <p className="text-sm font-medium text-slate-500">Name</p>
-                    <p>{r.parsed_data.name || 'N/A'}</p>
+        <h2 className="mb-4 font-semibold">Your resumes {resumes.length > 0 && <span className="muted font-normal">({resumes.length})</span>}</h2>
+        {loading ? (
+          <div className="space-y-3"><div className="skeleton h-28" /><div className="skeleton h-28" /></div>
+        ) : resumes.length === 0 ? (
+          <EmptyState icon={FileText} title="No resumes yet" description="Upload your first resume above to get started." />
+        ) : (
+          <div className="space-y-3">
+            {resumes.map((r) => {
+              const p = r.parsed_data || {}
+              return (
+                <div key={r.id} className="card p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-700 dark:bg-red-500/10 dark:text-red-300">
+                        <FileText className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <p className="font-semibold">{r.filename}</p>
+                        <p className="muted text-xs">Uploaded {new Date(r.created_at).toLocaleDateString(undefined, { dateStyle: 'medium' })}</p>
+                      </div>
+                    </div>
+                    <Link to="/ats" className="btn-secondary py-2 text-xs">Run ATS check <ArrowRight className="h-3.5 w-3.5" /></Link>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-slate-500">Skills</p>
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {(r.parsed_data.skills || []).slice(0, 12).map((s) => (
-                        <span key={s} className="rounded bg-primary-100 px-2 py-0.5 text-xs dark:bg-primary-950">{s}</span>
-                      ))}
+                  <div className="mt-4 grid gap-4 border-t border-stone-100 pt-4 text-sm dark:border-ink-800 md:grid-cols-[200px_1fr]">
+                    <div className="space-y-2">
+                      <p className="flex items-center gap-2"><User className="h-4 w-4 text-stone-400" /> {p.name || 'Name not detected'}</p>
+                      {p.education && <p className="flex items-start gap-2"><GraduationCap className="mt-0.5 h-4 w-4 shrink-0 text-stone-400" /> <span className="line-clamp-2">{Array.isArray(p.education) ? p.education.join(', ') : String(p.education)}</span></p>}
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {prettySkills(p.skills).slice(0, 16).map((s) => <span key={s} className="chip-brand">{s}</span>)}
+                      {prettySkills(p.skills).length > 16 && <span className="chip-brand">+{p.skills.length - 16} more</span>}
+                      {!prettySkills(p.skills).length && <span className="muted">No skills detected</span>}
                     </div>
                   </div>
                 </div>
-              )}
-            </div>
-          ))}
-          {!resumes.length && <p className="text-slate-500">No resumes uploaded yet</p>}
-        </div>
+              )
+            })}
+          </div>
+        )}
       </div>
     </div>
   )

@@ -10,11 +10,14 @@ const api = axios.create({
 
 export function formatApiError(err) {
   if (!err.response) {
-    return `Cannot reach backend at ${API_URL}. Is the server running on port 8000?`
+    return import.meta.env.DEV
+      ? `Cannot reach the API at ${API_URL}. Is the backend running?`
+      : 'We couldn\'t reach the server. Check your connection and try again. If the site was idle, it can take up to a minute to wake up.'
   }
   const detail = err.response.data?.detail
   if (typeof detail === 'string') return detail
-  if (Array.isArray(detail)) return detail.map((d) => d.msg || JSON.stringify(d)).join(', ')
+  if (Array.isArray(detail)) return detail.map((d) => (d.msg || JSON.stringify(d)).replace(/^Value error, /, '')).join(', ')
+  if (err.response.status >= 500) return 'Something went wrong on our side. Please try again.'
   return err.message || 'Request failed'
 }
 
