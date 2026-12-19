@@ -2,7 +2,7 @@
 # The frontend goes on Vercel (see docs/DEPLOYMENT.md).
 services:
   - type: web
-    name: resume-analyzer-api
+    name: prepdesk-api
     runtime: python
     rootDir: backend
     plan: free

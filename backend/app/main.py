@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    description="RAG-powered AI Resume Analyzer with Gemini",
+    description="Prepdesk API: resume analysis and a cited document assistant",
     version="1.1.0",
     lifespan=lifespan,
     # Hide interactive docs in production
@@ -80,7 +80,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 @app.get("/")
 async def root():
-    return {"message": "AI Resume Analyzer API", "health": "/health"}
+    return {"message": "Prepdesk API", "health": "/health"}
 
 
 @app.get("/health")

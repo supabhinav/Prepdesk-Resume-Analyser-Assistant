@@ -16,7 +16,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "AI Resume Analyzer"
+    app_name: str = "Prepdesk"
     app_env: str = "development"
     secret_key: str = DEFAULT_SECRET
     algorithm: str = "HS256"

@@ -1,8 +1,11 @@
-# AI Resume Analyzer
+# Prepdesk
 
-See your resume the way an applicant tracking system does. Upload a PDF resume and a job description to get an
-ATS score, a skill-gap report, a resume assistant that answers questions about your fit, and interview questions
-for the role.
+Resume checks and interview prep, grounded in your own documents.
+
+Upload your resume and a job description to get an ATS-style score across six categories, the skills the job asks
+for that your resume doesn't mention, and a match report with concrete fixes. Add your own prep material, such as a
+company's interview guide, notes or transcripts, and ask questions across all of it: every answer cites the file and
+page it came from.
 
 ![Dashboard](frontend/public/screenshots/dashboard.jpg)
 
@@ -17,9 +20,9 @@ for the role.
 - **Dashboard.** Score history across every check you run.
 - **Private by default.** PDFs are parsed in memory and never stored; only the extracted text is kept.
 
-| ATS analysis | Parsed resume |
+| Document assistant with page citations | ATS analysis |
 |---|---|
-| ![ATS analysis](frontend/public/screenshots/ats.jpg) | ![Resumes](frontend/public/screenshots/resumes.jpg) |
+| ![Document assistant](frontend/public/screenshots/assistant.jpg) | ![ATS analysis](frontend/public/screenshots/ats.jpg) |
 
 ## Tech stack
 

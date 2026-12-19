@@ -1,1 +1,1 @@
-# AI Resume Analyzer Backend
+# Prepdesk backend

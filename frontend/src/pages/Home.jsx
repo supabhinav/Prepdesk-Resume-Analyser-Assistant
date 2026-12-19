@@ -20,10 +20,17 @@ const SHOWCASE = [
     img: '/screenshots/resumes.jpg',
     alt: 'Resumes page showing a parsed resume with extracted skills',
   },
+  {
+    eyebrow: 'Document assistant',
+    title: 'Prep answers you can check',
+    body: 'Add a company\'s interview guide, your notes or a transcript, and ask questions across them alongside your resume and the job post. Every claim is numbered and points to the file and page it came from.',
+    img: '/screenshots/assistant.jpg',
+    alt: 'Assistant answering a question with numbered citations to an interview guide page, the resume and the job description',
+  },
 ]
 
 const ALSO = [
-  ['Resume assistant', 'Ask questions like "What should I learn before applying here?" and get answers based on your resume and the job post, not generic advice.'],
+  ['Gap analysis', 'The skills a job asks for that your resume never mentions, so you know exactly what to add or learn.'],
   ['Interview questions', 'HR, technical, resume and project questions written for the specific role you are applying for.'],
   ['Job match report', 'Paste a job description and see which of its requirements you already cover and which are missing.'],
   ['Progress over time', 'Every check is saved, so you can see whether last night\'s edits actually moved your score.'],

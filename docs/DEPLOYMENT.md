@@ -54,7 +54,7 @@ Create one at <https://aistudio.google.com/app/apikey>.
 1. <https://vercel.com/new> → import the repo.
 2. **Root Directory:** `frontend`. Vercel detects Vite automatically.
 3. **Environment variable:** `VITE_API_URL` = `https://<your-service>.onrender.com/api`
-4. Deploy. Note the URL, e.g. `https://resume-analyzer.vercel.app`.
+4. Deploy. Note the URL, e.g. `https://prepdesk.vercel.app`.
 
 ## 5. Connect them
 
