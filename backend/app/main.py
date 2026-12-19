@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from loguru import logger
 
-from app.api import analyze, auth, chat, dashboard, generate, jd, resume
+from app.api import analyze, auth, chat, dashboard, documents, generate, jd, resume
 from app.config import get_settings
 from app.database import Base, engine
 from app.middleware.logging_middleware import LoggingMiddleware
@@ -64,6 +64,7 @@ app.include_router(auth.router, prefix=api_prefix)
 ai_limit = [Depends(rate_limit("ai"))]
 app.include_router(resume.router, prefix=api_prefix)
 app.include_router(jd.router, prefix=api_prefix)
+app.include_router(documents.router, prefix=api_prefix)
 app.include_router(analyze.router, prefix=api_prefix, dependencies=ai_limit)
 app.include_router(chat.router, prefix=api_prefix, dependencies=ai_limit)
 app.include_router(generate.router, prefix=api_prefix, dependencies=ai_limit)

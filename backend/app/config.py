@@ -27,7 +27,8 @@ class Settings(BaseSettings):
 
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.0-flash-lite"
-    embedding_model: str = "models/embedding-001"
+    embedding_model: str = "models/gemini-embedding-001"
+    embedding_dimensions: int = 768  # must match vector(768) in docs/supabase_setup.sql
 
     chunk_size: int = 500
     chunk_overlap: int = 50

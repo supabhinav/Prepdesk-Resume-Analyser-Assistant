@@ -81,16 +81,25 @@ class MatchResponse(BaseModel):
 
 # Chat
 class ChatQuery(BaseModel):
-    resume_id: int
+    resume_id: int | None = None
     jd_id: int | None = None
-    question: str = Field(min_length=3)
+    document_ids: list[int] = Field(default_factory=list, max_length=10)
+    question: str = Field(min_length=3, max_length=2000)
     session_id: int | None = None
+
+
+class Citation(BaseModel):
+    n: int
+    title: str
+    kind: str
+    page: int | None = None
+    snippet: str
 
 
 class ChatResponse(BaseModel):
     answer: str
     session_id: int
-    sources: list[str] = []
+    citations: list[Citation] = []
 
 
 # Interview

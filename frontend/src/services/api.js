@@ -74,6 +74,18 @@ export const jdAPI = {
   list: () => api.get('/jd/list'),
 }
 
+export const documentsAPI = {
+  list: () => api.get('/documents/list'),
+  upload: (file, title, docType) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    formData.append('title', title)
+    formData.append('doc_type', docType)
+    return api.post('/documents/upload', formData, { headers: { 'Content-Type': 'multipart/form-data' } })
+  },
+  remove: (id) => api.delete(`/documents/${id}`),
+}
+
 export const analyzeAPI = {
   atsScore: (data) => api.post('/analyze/ats-score', data),
   match: (data) => api.post('/analyze/match', data),

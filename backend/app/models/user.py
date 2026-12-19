@@ -21,3 +21,4 @@ class User(Base):
     )
     analyses = relationship("Analysis", back_populates="owner", cascade="all, delete-orphan")
     chat_sessions = relationship("ChatSession", back_populates="owner", cascade="all, delete-orphan")
+    documents = relationship("UserDocument", back_populates="owner", cascade="all, delete-orphan")

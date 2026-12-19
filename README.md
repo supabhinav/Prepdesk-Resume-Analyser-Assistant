@@ -10,7 +10,8 @@ for the role.
 
 - **ATS score.** Six categories (skills, keywords, experience, education, formatting, project relevance) with the specific skills the job asks for that your resume doesn't mention.
 - **Job match report.** Which requirements you cover and which you don't, with concrete fixes.
-- **Resume assistant.** Ask "Am I a fit for this role?" and get answers grounded in your resume and the job post (retrieval-augmented generation over pgvector).
+- **Document assistant.** Ask questions across your resume, the job post and your own prep material (company interview guides, notes, transcripts). Every claim is cited with the file and page it came from.
+- **Retrieval that works anywhere.** Documents are split into page-tagged passages and embedded with Gemini. Search uses Supabase pgvector in production, local cosine similarity in development, and falls back to keyword scoring if embeddings are unavailable.
 - **Interview questions.** Behavioural, technical, resume and project questions tailored to the role.
 - **Dashboard.** Score history across every check you run.
 - **Private by default.** PDFs are parsed in memory and never stored; only the extracted text is kept.

@@ -10,6 +10,7 @@ import { PageLoader } from './components/ui/Spinner'
 
 const ATSAnalysis = lazy(() => import('./pages/ATSAnalysis'))
 const AIChatbot = lazy(() => import('./pages/AIChatbot'))
+const Documents = lazy(() => import('./pages/Documents'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const InterviewQuestions = lazy(() => import('./pages/InterviewQuestions'))
 const JDUpload = lazy(() => import('./pages/JDUpload'))
@@ -34,6 +35,7 @@ export default function App() {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/resume" element={<ResumeUpload />} />
         <Route path="/jd" element={<JDUpload />} />
+        <Route path="/documents" element={<Documents />} />
         <Route path="/ats" element={<ATSAnalysis />} />
         <Route path="/match" element={<MatchReport />} />
         <Route path="/chat" element={<AIChatbot />} />

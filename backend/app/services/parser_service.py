@@ -33,6 +33,17 @@ class ResumeParserService:
         doc.close()
         return "\n".join(text_parts).strip()
 
+    def extract_pages(self, source: str | Path | bytes) -> list[str]:
+        """Text of each page, in order (used for page citations)."""
+        if isinstance(source, (bytes, bytearray)):
+            doc = fitz.open(stream=source, filetype="pdf")
+        else:
+            doc = fitz.open(str(source))
+        try:
+            return [page.get_text().strip() for page in doc]
+        finally:
+            doc.close()
+
     def _extract_sections(self, text: str) -> dict[str, str]:
         lines = text.split("\n")
         sections: dict[str, list[str]] = {k: [] for k in SECTION_KEYWORDS}

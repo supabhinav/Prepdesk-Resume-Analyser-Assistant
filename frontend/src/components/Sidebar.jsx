@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom'
 import {
   Briefcase,
+  Files,
   FileText,
   GitCompareArrows,
   LayoutDashboard,
@@ -25,6 +26,7 @@ const SECTIONS = [
     links: [
       { to: '/resume', label: 'Resumes', icon: FileText },
       { to: '/jd', label: 'Job descriptions', icon: Briefcase },
+      { to: '/documents', label: 'Other documents', icon: Files },
     ],
   },
   {
@@ -37,7 +39,7 @@ const SECTIONS = [
   {
     title: 'Prepare',
     links: [
-      { to: '/chat', label: 'AI assistant', icon: MessagesSquare },
+      { to: '/chat', label: 'Assistant', icon: MessagesSquare },
       { to: '/interview', label: 'Interview questions', icon: Mic },
     ],
   },
