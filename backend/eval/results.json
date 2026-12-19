@@ -1,0 +1,345 @@
+[
+  {
+    "chunks": "300",
+    "n_passages": 39,
+    "method": "embeddings",
+    "hit@1": 0.8780487804878049,
+    "hit@3": 0.975609756097561,
+    "hit@5": 0.975609756097561,
+    "mrr": 0.926829268292683,
+    "misses": [
+      "Will they ask me about the homework again later?"
+    ]
+  },
+  {
+    "chunks": "800 (current)",
+    "n_passages": 13,
+    "method": "embeddings",
+    "hit@1": 0.8780487804878049,
+    "hit@3": 0.926829268292683,
+    "hit@5": 0.9512195121951219,
+    "mrr": 0.9109756097560976,
+    "misses": [
+      "Do I need to know Northwind's internal tooling before interviewing?",
+      "How long is the final round?",
+      "Will they ask me about the homework again later?"
+    ]
+  },
+  {
+    "chunks": "1200",
+    "n_passages": 12,
+    "method": "embeddings",
+    "hit@1": 0.8536585365853658,
+    "hit@3": 0.926829268292683,
+    "hit@5": 0.9512195121951219,
+    "mrr": 0.8990514905149052,
+    "misses": [
+      "Do I need to know Northwind's internal tooling before interviewing?",
+      "How long is the final round?",
+      "Will they ask me about the homework again later?"
+    ]
+  },
+  {
+    "chunks": "whole page",
+    "n_passages": 12,
+    "method": "embeddings",
+    "hit@1": 0.8536585365853658,
+    "hit@3": 0.926829268292683,
+    "hit@5": 0.9512195121951219,
+    "mrr": 0.8990514905149052,
+    "misses": [
+      "Do I need to know Northwind's internal tooling before interviewing?",
+      "How long is the final round?",
+      "Will they ask me about the homework again later?"
+    ]
+  },
+  {
+    "chunks": "500",
+    "n_passages": 22,
+    "method": "embeddings",
+    "hit@1": 0.7804878048780488,
+    "hit@3": 0.9512195121951219,
+    "hit@5": 0.9512195121951219,
+    "mrr": 0.8648373983739837,
+    "misses": [
+      "How long is the final round?",
+      "Will they ask me about the homework again later?"
+    ]
+  },
+  {
+    "chunks": "800 (current)",
+    "n_passages": 13,
+    "method": "hybrid: BM25 + embeddings",
+    "hit@1": 0.7317073170731707,
+    "hit@3": 0.9024390243902439,
+    "hit@5": 0.9512195121951219,
+    "mrr": 0.8361788617886179,
+    "misses": [
+      "How long is the final round?",
+      "Will they ask me about the homework again later?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "1200",
+    "n_passages": 12,
+    "method": "hybrid: BM25 + embeddings",
+    "hit@1": 0.7317073170731707,
+    "hit@3": 0.9024390243902439,
+    "hit@5": 0.9512195121951219,
+    "mrr": 0.8361788617886179,
+    "misses": [
+      "How long is the final round?",
+      "Will they ask me about the homework again later?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "whole page",
+    "n_passages": 12,
+    "method": "hybrid: BM25 + embeddings",
+    "hit@1": 0.7317073170731707,
+    "hit@3": 0.9024390243902439,
+    "hit@5": 0.9512195121951219,
+    "mrr": 0.8361788617886179,
+    "misses": [
+      "How long is the final round?",
+      "Will they ask me about the homework again later?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "300",
+    "n_passages": 39,
+    "method": "hybrid: BM25 + embeddings",
+    "hit@1": 0.6585365853658537,
+    "hit@3": 0.8292682926829268,
+    "hit@5": 0.8536585365853658,
+    "mrr": 0.762862950058072,
+    "misses": [
+      "How long is the final round?",
+      "What does the company value?",
+      "How soon after the last interview will I hear back?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "500",
+    "n_passages": 22,
+    "method": "hybrid: BM25 + embeddings",
+    "hit@1": 0.6341463414634146,
+    "hit@3": 0.8292682926829268,
+    "hit@5": 0.8536585365853658,
+    "mrr": 0.7506968641114984,
+    "misses": [
+      "How long is the final round?",
+      "Will they ask me about the homework again later?",
+      "How soon after the last interview will I hear back?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "1200",
+    "n_passages": 12,
+    "method": "BM25 (fallback)",
+    "hit@1": 0.6097560975609756,
+    "hit@3": 0.8292682926829268,
+    "hit@5": 0.8780487804878049,
+    "mrr": 0.7347851335656213,
+    "misses": [
+      "What should I hand in for the assignment?",
+      "How long is the final round?",
+      "What does the company value?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "whole page",
+    "n_passages": 12,
+    "method": "BM25 (fallback)",
+    "hit@1": 0.6097560975609756,
+    "hit@3": 0.8292682926829268,
+    "hit@5": 0.8780487804878049,
+    "mrr": 0.7347851335656213,
+    "misses": [
+      "What should I hand in for the assignment?",
+      "How long is the final round?",
+      "What does the company value?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "800 (current)",
+    "n_passages": 13,
+    "method": "BM25 (fallback)",
+    "hit@1": 0.6097560975609756,
+    "hit@3": 0.8292682926829268,
+    "hit@5": 0.8780487804878049,
+    "mrr": 0.7344463801780874,
+    "misses": [
+      "What should I hand in for the assignment?",
+      "How long is the final round?",
+      "What does the company value?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "500",
+    "n_passages": 22,
+    "method": "BM25 (fallback)",
+    "hit@1": 0.6341463414634146,
+    "hit@3": 0.7804878048780488,
+    "hit@5": 0.8292682926829268,
+    "mrr": 0.7075880758807588,
+    "misses": [
+      "Who do I talk to first and for how long?",
+      "What should I hand in for the assignment?",
+      "How long is the final round?",
+      "What does the company value?",
+      "How soon after the last interview will I hear back?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "500",
+    "n_passages": 22,
+    "method": "keyword overlap (old fallback)",
+    "hit@1": 0.6341463414634146,
+    "hit@3": 0.7560975609756098,
+    "hit@5": 0.8048780487804879,
+    "mrr": 0.7070073557878435,
+    "misses": [
+      "Who do I talk to first and for how long?",
+      "What data is the homework assignment based on?",
+      "What should I hand in for the assignment?",
+      "How long is the final round?",
+      "What does the company value?",
+      "How soon after the last interview will I hear back?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "300",
+    "n_passages": 39,
+    "method": "BM25 (fallback)",
+    "hit@1": 0.6341463414634146,
+    "hit@3": 0.7560975609756098,
+    "hit@5": 0.8048780487804879,
+    "mrr": 0.701451800232288,
+    "misses": [
+      "Who do I talk to first and for how long?",
+      "What should I hand in for the assignment?",
+      "How long is the final round?",
+      "What does the company value?",
+      "How soon after the last interview will I hear back?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?",
+      "Can I expense a monitor for working from home?"
+    ]
+  },
+  {
+    "chunks": "1200",
+    "n_passages": 12,
+    "method": "keyword overlap (old fallback)",
+    "hit@1": 0.5609756097560976,
+    "hit@3": 0.8048780487804879,
+    "hit@5": 0.8780487804878049,
+    "mrr": 0.700232288037166,
+    "misses": [
+      "What data is the homework assignment based on?",
+      "What should I hand in for the assignment?",
+      "How long is the final round?",
+      "What does the company value?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "whole page",
+    "n_passages": 12,
+    "method": "keyword overlap (old fallback)",
+    "hit@1": 0.5609756097560976,
+    "hit@3": 0.8048780487804879,
+    "hit@5": 0.8780487804878049,
+    "mrr": 0.700232288037166,
+    "misses": [
+      "What data is the homework assignment based on?",
+      "What should I hand in for the assignment?",
+      "How long is the final round?",
+      "What does the company value?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "800 (current)",
+    "n_passages": 13,
+    "method": "keyword overlap (old fallback)",
+    "hit@1": 0.5609756097560976,
+    "hit@3": 0.8048780487804879,
+    "hit@5": 0.8780487804878049,
+    "mrr": 0.6986740224545102,
+    "misses": [
+      "What data is the homework assignment based on?",
+      "What should I hand in for the assignment?",
+      "How long is the final round?",
+      "What does the company value?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?"
+    ]
+  },
+  {
+    "chunks": "300",
+    "n_passages": 39,
+    "method": "keyword overlap (old fallback)",
+    "hit@1": 0.6341463414634146,
+    "hit@3": 0.7317073170731707,
+    "hit@5": 0.7560975609756098,
+    "mrr": 0.6919279907084785,
+    "misses": [
+      "Who do I talk to first and for how long?",
+      "What data is the homework assignment based on?",
+      "What should I hand in for the assignment?",
+      "How long is the final round?",
+      "What does the company value?",
+      "How soon after the last interview will I hear back?",
+      "Have I worked with gradient boosting libraries in a job?",
+      "Have I dealt with imbalanced classes before?",
+      "Where did I study and what was my grade?",
+      "Is there money for training and conferences?",
+      "Can I expense a monitor for working from home?"
+    ]
+  }
+]

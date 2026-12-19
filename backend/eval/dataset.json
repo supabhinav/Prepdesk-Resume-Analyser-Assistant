@@ -1,0 +1,78 @@
+{
+  "description": "Hand-written career documents with questions labelled by the page that answers them. Questions are paraphrased on purpose, so they rarely reuse the exact words on the page.",
+  "documents": [
+    {
+      "id": "guide",
+      "title": "Northwind ML Engineer interview guide",
+      "pages": [
+        "Northwind Data: Machine Learning Engineer interview guide.\n\nThank you for applying to Northwind. This guide explains what to expect at each step so you can prepare well. Our process usually takes three to four weeks from the first call to an offer. You will speak with a recruiter, complete a technical screen, work on a short case study at home, and finish with a virtual onsite. Your recruiter is your main contact throughout and can reschedule any step if you need more time. We do not expect you to know our internal tools; we care about fundamentals, judgement and how you communicate.",
+        "Recruiter call (30 minutes).\n\nThe first conversation is with a member of our talent team. They will walk you through the role, the team you would join and the compensation range for the level. Expect questions about why you are looking for a new position, what kind of problems excite you, and your notice period. This is also your chance to ask about remote work: most ML roles are hybrid, with two days a week in our Pune or Bengaluru office. Visa sponsorship is not available for this role.",
+        "Technical screen (60 minutes).\n\nYou will pair with an ML engineer on a shared Python notebook. The first half covers machine learning fundamentals: the bias-variance trade-off, regularisation, how you would choose an evaluation metric for an imbalanced dataset, and how to detect data leakage. The second half is a practical coding exercise with pandas and scikit-learn, such as cleaning a dataset and training a baseline model. You may use documentation during the session. We look for clear reasoning more than a perfect final score.",
+        "Take-home case study.\n\nAfter the screen you will receive a case study based on anonymised customer churn data. You will have five days to return it and we ask that you spend no more than six hours. Submit a short report (two pages at most) and a reproducible notebook or repository. We assess problem framing, feature engineering, choice of validation strategy, and how honestly you describe the limitations of your model. Fancy architectures are not required; a well-justified gradient boosting model is a strong submission.",
+        "Virtual onsite (four interviews).\n\nThe onsite takes about four hours with breaks. It includes: an ML system design interview, where you might design a recommendation or fraud-detection system end to end, including data pipelines, model serving and monitoring for drift; a walkthrough of your case study with two engineers who will ask follow-up questions; a coding interview focused on data structures in Python; and a behavioural interview with a hiring manager.",
+        "Our values and the behavioural interview.\n\nNorthwind values three things: curiosity, writing things down, and owning outcomes end to end. In the behavioural interview we ask for specific stories from your past work, so prepare examples using the situation, task, action, result structure. Good stories show how you handled a disagreement, recovered from a model that failed in production, or explained a technical result to non-technical stakeholders. After the onsite we aim to share a decision within five working days."
+      ]
+    },
+    {
+      "id": "resume",
+      "title": "Resume: Arjun Mehta",
+      "pages": [
+        "Arjun Mehta. Data Scientist. Pune, India.\n\nSummary: Data scientist with three years of experience building forecasting and classification models for retail and fintech clients. Comfortable taking a model from notebook to a monitored production service.\n\nExperience\nData Scientist, Kestrel Analytics (2023 to present). Built a demand forecasting model with LightGBM that reduced stock-outs by 18 percent across 40 stores. Designed a feature store in BigQuery shared by three teams. Set up model monitoring with Evidently that alerts on data drift. Mentored two interns.\nJunior Data Analyst, Finly (2021 to 2023). Built a loan default classifier with logistic regression and XGBoost; handled heavy class imbalance with stratified sampling and threshold tuning, improving recall from 0.61 to 0.78. Automated weekly reporting with Airflow.",
+        "Projects\nResume screening with retrieval-augmented generation: a FastAPI service that indexes job descriptions with sentence embeddings and answers questions with citations. Deployed on Render.\nCustomer churn prediction: an end-to-end pipeline on the Telco churn dataset with SHAP explanations and a Streamlit dashboard.\n\nSkills\nPython, SQL, pandas, scikit-learn, LightGBM, XGBoost, PyTorch (basic), Airflow, BigQuery, Docker, FastAPI, Git, A/B testing, time series forecasting.\n\nEducation\nB.Tech in Computer Science, Savitribai Phule Pune University, 2021. CGPA 8.4.\n\nCertifications\nGoogle Professional Machine Learning Engineer (2024). AWS Certified Cloud Practitioner (2022)."
+      ]
+    },
+    {
+      "id": "handbook",
+      "title": "Northwind new joiner handbook",
+      "pages": [
+        "Welcome to Northwind. This handbook covers what happens in your first weeks after you accept an offer. It does not describe the interview process. Your first day starts at 10am in the office you were hired for, where IT will hand over your laptop and accounts. During the first week you will meet your buddy, a colleague from a neighbouring team who answers practical questions.",
+        "Working hours and time off.\n\nCore hours are 11am to 4pm local time; outside those hours you can organise your day as you like. Employees receive 24 days of paid leave per year plus public holidays, and up to 10 days of sick leave. Leave requests go through the HR portal and need two weeks' notice for absences longer than three days.",
+        "Learning budget and equipment.\n\nEvery employee has an annual learning budget of 60,000 rupees for courses, books and conferences. Certification exam fees are covered separately if the certification is relevant to your role. You may also claim up to 15,000 rupees once for home office equipment such as a chair or monitor.",
+        "Performance reviews.\n\nReviews happen twice a year, in April and October. You write a short self-review, collect feedback from two peers, and discuss goals with your manager. Promotions are decided once a year in April. New joiners have their first check-in after 90 days, which replaces the formal review in their first cycle."
+      ]
+    }
+  ],
+  "questions": [
+    {"q": "How long does the whole hiring process take?", "doc": "guide", "page": 1},
+    {"q": "What are the stages of the interview process?", "doc": "guide", "page": 1},
+    {"q": "Do I need to know Northwind's internal tooling before interviewing?", "doc": "guide", "page": 1},
+    {"q": "Will they sponsor a work visa?", "doc": "guide", "page": 2},
+    {"q": "How many days a week would I have to be in the office?", "doc": "guide", "page": 2},
+    {"q": "When will they tell me the salary range?", "doc": "guide", "page": 2},
+    {"q": "Who do I talk to first and for how long?", "doc": "guide", "page": 2},
+    {"q": "Which ML theory topics come up in the phone screen?", "doc": "guide", "page": 3},
+    {"q": "Can I look things up online during the coding part?", "doc": "guide", "page": 3},
+    {"q": "Which Python libraries should I practise for the technical screen?", "doc": "guide", "page": 3},
+    {"q": "How would they expect me to handle a dataset where one class is rare?", "doc": "guide", "page": 3},
+    {"q": "What data is the homework assignment based on?", "doc": "guide", "page": 4},
+    {"q": "How many hours should I spend on the take-home?", "doc": "guide", "page": 4},
+    {"q": "Do I need a deep learning model to do well on the case study?", "doc": "guide", "page": 4},
+    {"q": "What should I hand in for the assignment?", "doc": "guide", "page": 4},
+    {"q": "What kind of system might I be asked to design?", "doc": "guide", "page": 5},
+    {"q": "How long is the final round?", "doc": "guide", "page": 5},
+    {"q": "Will they ask me about the homework again later?", "doc": "guide", "page": 5},
+    {"q": "Should I prepare for questions on model monitoring and drift in the onsite?", "doc": "guide", "page": 5},
+    {"q": "What does the company value?", "doc": "guide", "page": 6},
+    {"q": "How should I structure my answers to behavioural questions?", "doc": "guide", "page": 6},
+    {"q": "How soon after the last interview will I hear back?", "doc": "guide", "page": 6},
+    {"q": "What stories should I prepare for the hiring manager?", "doc": "guide", "page": 6},
+    {"q": "Have I worked with gradient boosting libraries in a job?", "doc": "resume", "page": 1},
+    {"q": "What impact did my forecasting model have?", "doc": "resume", "page": 1},
+    {"q": "Have I dealt with imbalanced classes before?", "doc": "resume", "page": 1},
+    {"q": "Do I have experience watching models for drift in production?", "doc": "resume", "page": 1},
+    {"q": "How many years of experience do I have?", "doc": "resume", "page": 1},
+    {"q": "Which of my projects is closest to the churn case study?", "doc": "resume", "page": 2},
+    {"q": "Which cloud certifications do I hold?", "doc": "resume", "page": 2},
+    {"q": "Where did I study and what was my grade?", "doc": "resume", "page": 2},
+    {"q": "Have I built anything with RAG or embeddings?", "doc": "resume", "page": 2},
+    {"q": "What time do I need to arrive on my first day?", "doc": "handbook", "page": 1},
+    {"q": "Who helps me settle in during my first week?", "doc": "handbook", "page": 1},
+    {"q": "How much paid vacation do employees get?", "doc": "handbook", "page": 2},
+    {"q": "Are there fixed hours I must be online?", "doc": "handbook", "page": 2},
+    {"q": "Is there money for training and conferences?", "doc": "handbook", "page": 3},
+    {"q": "Will the company pay for my ML certification exam?", "doc": "handbook", "page": 3},
+    {"q": "Can I expense a monitor for working from home?", "doc": "handbook", "page": 3},
+    {"q": "When are promotions decided?", "doc": "handbook", "page": 4},
+    {"q": "When is my first review after joining?", "doc": "handbook", "page": 4}
+  ]
+}

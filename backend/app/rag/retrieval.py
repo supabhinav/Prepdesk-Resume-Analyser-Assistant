@@ -189,12 +189,24 @@ def _tokens(text: str) -> list[str]:
     return [t for t in re.findall(r"[a-z0-9][a-z0-9+#.\-]*", text.lower()) if len(t) > 2 and t not in _STOPWORDS]
 
 
-def _keyword_score(query_terms: Counter, text: str) -> float:
-    if not query_terms:
-        return 0.0
-    counts = Counter(_tokens(text))
-    score = sum(math.log1p(counts[t]) for t in query_terms if t in counts)
-    return score / math.sqrt(len(counts) + 1)
+def bm25_scores(query: str, passages: list[str], k1: float = 1.5, b: float = 0.75) -> list[float]:
+    """Okapi BM25 over a small candidate set (the keyword fallback when embeddings are unavailable)."""
+    docs = [Counter(_tokens(p)) for p in passages]
+    n = len(docs)
+    if not n:
+        return []
+    avg_len = sum(sum(d.values()) for d in docs) / n or 1
+    df = Counter(t for d in docs for t in d)
+    scores = []
+    for d in docs:
+        length = sum(d.values())
+        score = 0.0
+        for t in set(_tokens(query)):
+            if t in d:
+                idf = math.log(1 + (n - df[t] + 0.5) / (df[t] + 0.5))
+                score += idf * d[t] * (k1 + 1) / (d[t] + k1 * (1 - b + b * length / avg_len))
+        scores.append(score)
+    return scores
 
 
 def _cosine(a: list[float], b: list[float]) -> float:
@@ -223,7 +235,6 @@ async def search(
 
     by_key = {s.key: s for s in sources}
     query_vec = await embed_query(query)
-    query_terms = Counter(_tokens(query))
     found: dict[str, list[Passage]] = {key: [] for key in by_key}
 
     # 1. Supabase pgvector
@@ -261,13 +272,13 @@ async def search(
                 # Sources uploaded before indexing existed: split on the fly.
                 candidates = [(p, t, None) for p, t in split_pages([source.raw_text], paged=False)]
 
-            scored: list[Passage] = []
-            for page, text, emb in candidates:
-                if query_vec and emb:
-                    score = _cosine(query_vec, json.loads(emb))
-                else:
-                    score = _keyword_score(query_terms, text) * 0.1
-                scored.append(Passage(source, page, text, score))
+            have_vectors = bool(query_vec) and all(emb for _, _, emb in candidates)
+            if have_vectors:
+                scores = [_cosine(query_vec, json.loads(emb)) for _, _, emb in candidates]
+            else:
+                # BM25 beat plain keyword overlap in eval/ (see eval/README.md).
+                scores = bm25_scores(query, [text for _, text, _ in candidates])
+            scored = [Passage(source, page, text, score) for (page, text, _), score in zip(candidates, scores)]
             scored.sort(key=lambda p: p.score, reverse=True)
             found[key] = scored[:per_source]
 

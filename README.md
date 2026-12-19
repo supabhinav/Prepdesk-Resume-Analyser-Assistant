@@ -12,6 +12,7 @@ for the role.
 - **Job match report.** Which requirements you cover and which you don't, with concrete fixes.
 - **Document assistant.** Ask questions across your resume, the job post and your own prep material (company interview guides, notes, transcripts). Every claim is cited with the file and page it came from.
 - **Retrieval that works anywhere.** Documents are split into page-tagged passages and embedded with Gemini. Search uses Supabase pgvector in production, local cosine similarity in development, and falls back to keyword scoring if embeddings are unavailable.
+- **Measured retrieval.** A labelled evaluation set compares search methods and chunk sizes. Embeddings rank the right page first 88% of the time vs 56% for keyword search, and the evaluation decided what ships. See [backend/eval](backend/eval/README.md).
 - **Interview questions.** Behavioural, technical, resume and project questions tailored to the role.
 - **Dashboard.** Score history across every check you run.
 - **Private by default.** PDFs are parsed in memory and never stored; only the extracted text is kept.

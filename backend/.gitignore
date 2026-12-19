@@ -1,3 +1,6 @@
 
 # LangGraph API
 .langgraph_api
+
+# Retrieval eval embedding cache
+eval/.embed_cache.json
