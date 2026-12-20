@@ -18,14 +18,30 @@ settings = get_settings()
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        if settings.is_postgres:
-            # Supabase exposes the public schema through its REST API using the
-            # public anon key. Row-level security with no policies blocks that
-            # path entirely; this app connects as the table owner, so it is unaffected.
-            from sqlalchemy import text
 
-            for table in Base.metadata.sorted_tables:
-                await conn.execute(text(f'ALTER TABLE "{table.name}" ENABLE ROW LEVEL SECURITY'))
+    if settings.is_postgres:
+        # Supabase exposes the public schema through its REST API using the public
+        # anon key. Row-level security with no policies blocks that path; this app
+        # connects as the table owner, so it is unaffected. ALTER TABLE needs an
+        # exclusive lock, so only touch tables that still need it, give up quickly
+        # if another instance holds a lock, and never fail startup over it.
+        from sqlalchemy import text
+
+        try:
+            async with engine.begin() as conn:
+                await conn.execute(text("SET LOCAL lock_timeout = '3s'"))
+                rows = await conn.execute(
+                    text(
+                        "SELECT relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                        "WHERE n.nspname = 'public' AND c.relkind = 'r' AND NOT c.relrowsecurity"
+                    )
+                )
+                ours = {t.name for t in Base.metadata.sorted_tables}
+                for (name,) in rows:
+                    if name in ours:
+                        await conn.execute(text(f'ALTER TABLE "{name}" ENABLE ROW LEVEL SECURITY'))
+        except Exception as exc:
+            logger.warning(f"Row-level security check skipped: {exc}")
     logger.info("Database initialized")
     yield
     await engine.dispose()
