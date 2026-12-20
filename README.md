@@ -7,6 +7,8 @@ for that your resume doesn't mention, and a match report with concrete fixes. Ad
 company's interview guide, notes or transcripts, and ask questions across all of it: every answer cites the file and
 page it came from.
 
+**Live:** [prepdesk-pink.vercel.app](https://prepdesk-pink.vercel.app). The API runs on Render's free tier, so the first request after a quiet spell can take up to a minute while it wakes up.
+
 ![Dashboard](frontend/public/screenshots/dashboard.jpg)
 
 ## Features
