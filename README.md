@@ -1,5 +1,7 @@
 # Prepdesk
 
+[![CI](https://github.com/supabhinav/Prepdesk-Resume-Analyser-Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/supabhinav/Prepdesk-Resume-Analyser-Assistant/actions/workflows/ci.yml)
+
 Resume checks and interview prep, grounded in your own documents.
 
 Upload your resume and a job description to get an ATS-style score across six categories, the skills the job asks
